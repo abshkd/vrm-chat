@@ -133,6 +133,17 @@ export class AnimationManager {
         this.currentAction = action;
 
         console.log(`Playing animation: ${name}, loop: ${loop}`);
+
+        // If not looping, return to idle when done
+        if (!loop && clip.duration) {
+            const duration = clip.duration;
+            setTimeout(() => {
+                if (this.animations['idle'] && this.currentAction === action) {
+                    console.log('Animation finished, returning to idle');
+                    this.playAnimation('idle', true);
+                }
+            }, duration * 1000);
+        }
     }
 
     update(deltaTime) {

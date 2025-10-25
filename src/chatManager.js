@@ -69,6 +69,15 @@ export class ChatManager {
     }
 
     async streamOllamaResponse(userMessage) {
+        // Get available animations dynamically
+        const availableAnims = this.app.character?.animationManager?.animations 
+            ? Object.keys(this.app.character.animationManager.animations)
+            : [];
+        
+        const animList = availableAnims.length > 0 
+            ? availableAnims.join(', ')
+            : 'wave, point, think, shrug, explain, crossed, bow, celebrate';
+
         const systemPrompt = `You are a friendly AI assistant with expressive gestures. Keep responses concise and natural.
 
 You can express yourself through emotions and gestures:
@@ -77,19 +86,14 @@ EMOTIONS - Include [EMOTION:name] at the start:
 - happy, sad, angry, relaxed, surprised, neutral
 
 GESTURES - Include [GESTURE:name] at the start:
-- wave: greeting, saying hello
-- point: indicating direction, showing something
-- think: contemplating, considering
-- shrug: uncertainty, don't know
-- explain: teaching, clarifying
-- crossed: defensive, disagreeing
-- bow: thankful, apologetic
-- celebrate: excitement, success
+Available gestures: ${animList}
 
-Example: "[EMOTION:happy][GESTURE:wave] Hello! I'm so glad to help you with that!"
-Example: "[EMOTION:relaxed][GESTURE:explain] Let me break this down for you..."
+Examples:
+- [EMOTION:happy][GESTURE:wave] Hello! I'm so glad to help you with that!
+- [EMOTION:relaxed][GESTURE:explain] Let me break this down for you...
+- [EMOTION:happy][GESTURE:Hip Hop Dancing] That's amazing news!
 
-Use gestures naturally to enhance your communication!`;
+Use gestures naturally to enhance your communication! You can use any of the available gestures listed above.`;
 
         // Start speaking animation
         if (this.app.character) {
