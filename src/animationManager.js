@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import { retargetAnimation } from 'vrm-mixamo-retarget';
 
 export class AnimationManager {
     constructor(vrm) {
@@ -7,10 +8,9 @@ export class AnimationManager {
         this.mixer = new THREE.AnimationMixer(vrm.scene);
         this.currentAction = null;
         this.animations = {};
-        this.loadingPromises = {};
     }
 
-    // Load from local FBX file
+    // Load FBX and retarget to VRM
     async loadAnimationFromFile(name, file) {
         if (this.animations[name]) {
             return this.animations[name];
@@ -22,17 +22,19 @@ export class AnimationManager {
             const fbx = await loader.loadAsync(url);
             URL.revokeObjectURL(url);
 
-            if (fbx.animations && fbx.animations.length > 0) {
-                const clip = fbx.animations[0];
+            // Retarget FBX animation to VRM skeleton
+            const clip = retargetAnimation(fbx, this.vrm);
+            
+            if (clip) {
                 this.animations[name] = clip;
-                console.log(`Animation ${name} loaded:`, clip);
+                console.log(`FBX animation ${name} retargeted to VRM:`, clip);
                 return clip;
             } else {
-                console.error(`No animations found in FBX: ${name}`);
+                console.error(`Failed to retarget FBX: ${name}`);
                 return null;
             }
         } catch (error) {
-            console.error(`Error loading animation ${name}:`, error);
+            console.error(`Error loading FBX ${name}:`, error);
             return null;
         }
     }

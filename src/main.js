@@ -103,16 +103,31 @@ class App {
             return;
         }
 
-        const status = document.getElementById('anim-status');
-        status.textContent = 'Loading...';
+        const animList = document.getElementById('anim-list');
+        animList.innerHTML = '<div style="color: #4CAF50;">Loading...</div>';
+
+        const loadedAnims = [];
 
         for (const file of files) {
             const name = file.name.replace('.fbx', '').toLowerCase();
             await this.character.animationManager.loadAnimationFromFile(name, file);
+            loadedAnims.push(name);
         }
 
-        status.textContent = `Loaded ${files.length} animations!`;
-        console.log('All animations loaded:', Object.keys(this.character.animationManager.animations));
+        // Display loaded animations as clickable buttons
+        animList.innerHTML = '';
+        loadedAnims.forEach(name => {
+            const btn = document.createElement('button');
+            btn.textContent = name;
+            btn.style.cssText = 'width: 100%; padding: 5px; margin: 2px 0; font-size: 10px; cursor: pointer; background: #4CAF50; color: white; border: none; border-radius: 4px;';
+            btn.onclick = () => {
+                console.log(`Playing animation: ${name}`);
+                this.character.setGesture(name, 5);
+            };
+            animList.appendChild(btn);
+        });
+
+        console.log('All FBX animations loaded and retargeted:', loadedAnims);
     }
 
     async loadVRM(file) {
@@ -143,6 +158,9 @@ class App {
             this.scene.add(vrm.scene);
 
             this.character = new VRMCharacter(vrm, this.emotionController);
+            
+            // Connect gesture controller to animation manager
+            this.gestureController.setAnimationManager(this.character.animationManager);
             
             // Hide upload overlay
             document.getElementById('upload-overlay').classList.add('hidden');
