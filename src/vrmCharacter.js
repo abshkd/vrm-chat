@@ -127,12 +127,13 @@ export class VRMCharacter {
             if (!loop) {
                 setTimeout(() => {
                     if (this.currentGesture === gestureName) {
+                        // Return to idle after gesture completes
                         this.setGesture('idle');
                     }
                 }, duration * 1000);
             }
         } else {
-            console.warn(`Animation "${gestureName}" not loaded. Use Upload Animations button.`);
+            console.warn(`Animation "${gestureName}" not loaded. Available:`, Object.keys(this.animationManager.animations));
         }
     }
 

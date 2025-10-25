@@ -106,12 +106,22 @@ class App {
         const animList = document.getElementById('anim-list');
         animList.innerHTML = '<div style="color: #4CAF50;">Loading...</div>';
 
-        const loadedAnims = [];
-
         for (const file of files) {
             const name = file.name.replace('.fbx', '').toLowerCase();
             await this.character.animationManager.loadAnimationFromFile(name, file);
-            loadedAnims.push(name);
+        }
+
+        this.updateAnimationList();
+        console.log('Manual FBX animations loaded');
+    }
+
+    updateAnimationList() {
+        const animList = document.getElementById('anim-list');
+        const loadedAnims = Object.keys(this.character.animationManager.animations);
+
+        if (loadedAnims.length === 0) {
+            animList.innerHTML = '<div style="color: #888;">No animations loaded</div>';
+            return;
         }
 
         // Display loaded animations as clickable buttons
@@ -126,8 +136,6 @@ class App {
             };
             animList.appendChild(btn);
         });
-
-        console.log('All FBX animations loaded and retargeted:', loadedAnims);
     }
 
     async loadVRM(file) {
@@ -161,6 +169,12 @@ class App {
             
             // Connect gesture controller to animation manager
             this.gestureController.setAnimationManager(this.character.animationManager);
+            
+            // Auto-load animations from /animations/ folder
+            await this.character.animationManager.autoLoadAnimations();
+            
+            // Update UI with loaded animations
+            this.updateAnimationList();
             
             // Hide upload overlay
             document.getElementById('upload-overlay').classList.add('hidden');
