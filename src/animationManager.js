@@ -13,44 +13,46 @@ export class AnimationManager {
 
     // Auto-load all FBX files from animations folder
     async autoLoadAnimations() {
-        console.log('Auto-loading animations from /animations/ folder...');
+        console.log('🎬 Attempting to auto-load animations from /animations/ folder...');
         
-        try {
-            // Try to fetch the folder listing (works with vite dev server)
-            const response = await fetch(this.autoLoadFolder);
-            const html = await response.text();
-            
-            // Extract .fbx filenames from directory listing
-            const fbxMatches = html.match(/href="([^"]+\.fbx)"/gi);
-            
-            if (fbxMatches && fbxMatches.length > 0) {
-                const fbxFiles = fbxMatches.map(match => {
-                    const filename = match.match(/href="([^"]+)"/i)[1];
-                    return filename;
-                });
+        // List of animation files to try loading
+        const animationFiles = [
+            'idle.fbx',
+            'wave.fbx',
+            'dance.fbx',
+            'point.fbx',
+            'celebrate.fbx',
+            'think.fbx',
+            'explain.fbx'
+        ];
+        
+        let loadedCount = 0;
+        
+        for (const filename of animationFiles) {
+            try {
+                const name = filename.replace('.fbx', '').toLowerCase();
+                const url = `/animations/${filename}`;
                 
-                for (const filename of fbxFiles) {
-                    const name = filename.replace('.fbx', '').toLowerCase();
-                    const url = `${this.autoLoadFolder}${filename}`;
-                    await this.loadAnimationFromUrl(name, url);
-                }
+                console.log(`Trying to load: ${url}`);
                 
-                console.log(`Auto-loaded ${fbxFiles.length} animations:`, Object.keys(this.animations));
-                
-                // Start with idle if available
-                if (this.animations['idle']) {
-                    this.playAnimation('idle', true);
-                }
-                
-                return Object.keys(this.animations);
-            } else {
-                console.log('No FBX files found in /animations/ folder');
-                return [];
+                await this.loadAnimationFromUrl(name, url);
+                loadedCount++;
+            } catch (error) {
+                console.log(`Skipping ${filename} (not found or error)`);
             }
-        } catch (error) {
-            console.log('Could not auto-load animations (folder not available):', error.message);
-            return [];
         }
+        
+        console.log(`✅ Auto-loaded ${loadedCount} animations:`, Object.keys(this.animations));
+        
+        // Start with idle if available
+        if (this.animations['idle']) {
+            console.log('🎭 Starting idle animation...');
+            this.playAnimation('idle', true);
+        } else {
+            console.warn('⚠️ No idle.fbx found! Please add idle.fbx to public/animations/');
+        }
+        
+        return Object.keys(this.animations);
     }
 
     // Load FBX from URL
@@ -60,22 +62,24 @@ export class AnimationManager {
         }
 
         try {
+            console.log(`  Loading ${name} from ${url}...`);
             const loader = new FBXLoader();
             const fbx = await loader.loadAsync(url);
             
+            console.log(`  ✓ FBX loaded, retargeting to VRM...`);
             const clip = retargetAnimation(fbx, this.vrm);
             
             if (clip) {
                 this.animations[name] = clip;
-                console.log(`Loaded animation: ${name}`);
+                console.log(`  ✅ Animation "${name}" ready!`);
                 return clip;
             } else {
-                console.error(`Failed to retarget: ${name}`);
+                console.error(`  ❌ Failed to retarget: ${name}`);
                 return null;
             }
         } catch (error) {
-            console.error(`Error loading ${name} from ${url}:`, error);
-            return null;
+            console.log(`  ⚠️ Could not load ${name}: ${error.message}`);
+            throw error;
         }
     }
 
