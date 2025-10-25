@@ -73,6 +73,11 @@ You can optionally indicate your emotion by including [EMOTION:emotion_name] at 
 Valid emotions: happy, sad, angry, relaxed, surprised, neutral.
 Example: "[EMOTION:happy] I'm glad to help you with that!"`;
 
+        // Start speaking animation
+        if (this.app.character) {
+            this.app.character.startSpeaking();
+        }
+
         const response = await fetch(`${this.ollamaUrl}/api/chat`, {
             method: 'POST',
             headers: {
@@ -90,6 +95,9 @@ Example: "[EMOTION:happy] I'm glad to help you with that!"`;
         });
 
         if (!response.ok) {
+            if (this.app.character) {
+                this.app.character.stopSpeaking();
+            }
             throw new Error(`Ollama API error: ${response.status} ${response.statusText}`);
         }
 
@@ -131,6 +139,11 @@ Example: "[EMOTION:happy] I'm glad to help you with that!"`;
                     console.warn('Failed to parse JSON chunk:', line);
                 }
             }
+        }
+
+        // Stop speaking animation
+        if (this.app.character) {
+            this.app.character.stopSpeaking();
         }
 
         // Final emotion analysis if not detected during streaming

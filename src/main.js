@@ -35,15 +35,15 @@ class App {
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0x212121);
 
-        // Camera
+        // Camera - adjusted for better full-body view
         this.camera = new THREE.PerspectiveCamera(
-            30,
+            35,
             container.clientWidth / container.clientHeight,
             0.1,
             20
         );
-        this.camera.position.set(0, 1.3, 2.5);
-        this.camera.lookAt(0, 1.3, 0);
+        this.camera.position.set(0, 0.9, 3.0); // Pulled back and lowered
+        this.camera.lookAt(0, 0.9, 0); // Look at center of character
 
         // Renderer
         this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -52,13 +52,18 @@ class App {
         this.renderer.outputEncoding = THREE.sRGBEncoding;
         container.appendChild(this.renderer.domElement);
 
-        // Lights
+        // Lights - improved lighting setup
         const light = new THREE.DirectionalLight(0xffffff, 1);
         light.position.set(1, 1, 1);
         this.scene.add(light);
 
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
         this.scene.add(ambientLight);
+
+        // Add a rim light for better depth
+        const rimLight = new THREE.DirectionalLight(0x6677ff, 0.4);
+        rimLight.position.set(-1, 0.5, -1);
+        this.scene.add(rimLight);
 
         // Handle window resize
         window.addEventListener('resize', () => this.onResize());
