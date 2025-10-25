@@ -243,8 +243,9 @@
             </div>
 
             <div id="emotion-debug">
-                <h3>Current Emotion</h3>
+                <h3>Current State</h3>
                 <div id="emotion-display">Neutral</div>
+                <div id="gesture-display" style="margin-top: 5px; color: #4CAF50;">Idle</div>
                 <div style="margin-top: 10px;">
                     <div class="emotion-bar">
                         <span class="emotion-label">Happy</span>
@@ -275,6 +276,22 @@
                     Model:
                     <input type="text" id="ollama-model" value="llama2" />
                 </label>
+
+                <h3 style="margin-top: 15px;">Mixamo Animations</h3>
+                <input type="file" id="anim-upload" accept=".fbx" multiple style="display:none" />
+                <button onclick="document.getElementById('anim-upload').click()" style="width: 100%; padding: 8px; margin-top: 5px; font-size: 12px;">
+                    Upload FBX
+                </button>
+                <div id="anim-status" style="font-size: 10px; margin-top: 5px; color: #4CAF50;"></div>
+
+                <h3 style="margin-top: 15px;">Test Gestures</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;">
+                    <button onclick="window.testGesture('wave')" style="padding: 5px 10px; font-size: 11px;">Wave</button>
+                    <button onclick="window.testGesture('point')" style="padding: 5px 10px; font-size: 11px;">Point</button>
+                    <button onclick="window.testGesture('think')" style="padding: 5px 10px; font-size: 11px;">Think</button>
+                    <button onclick="window.testGesture('celebrate')" style="padding: 5px 10px; font-size: 11px;">Celebrate</button>
+                    <button onclick="window.testGesture('dance')" style="padding: 5px 10px; font-size: 11px;">Dance</button>
+                </div>
             </div>
         </div>
 

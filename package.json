@@ -9,7 +9,8 @@
   },
   "dependencies": {
     "@pixiv/three-vrm": "^3.1.3",
-    "three": "^0.160.0"
+    "three": "^0.160.0",
+    "vrm-mixamo-retarget": "^1.0.2"
   },
   "devDependencies": {
     "vite": "^5.0.0"

@@ -4,6 +4,7 @@ import { VRM, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { VRMCharacter } from './vrmCharacter.js';
 import { ChatManager } from './chatManager.js';
 import { EmotionController } from './emotionController.js';
+import { GestureController } from './gestureController.js';
 
 class App {
     constructor() {
@@ -13,6 +14,7 @@ class App {
         this.character = null;
         this.chatManager = null;
         this.emotionController = null;
+        this.gestureController = null;
         this.clock = new THREE.Clock();
 
         this.init();
@@ -25,7 +27,25 @@ class App {
 
         // Initialize managers
         this.emotionController = new EmotionController();
-        this.chatManager = new ChatManager(this.emotionController, this);
+        this.gestureController = new GestureController();
+        this.chatManager = new ChatManager(this.emotionController, this.gestureController, this);
+
+        // Auto-load default.vrm if it exists
+        this.autoLoadDefaultVRM();
+    }
+
+    async autoLoadDefaultVRM() {
+        try {
+            const response = await fetch('/default.vrm');
+            if (response.ok) {
+                const blob = await response.blob();
+                const file = new File([blob], 'default.vrm', { type: 'application/octet-stream' });
+                await this.loadVRM(file);
+                console.log('Auto-loaded default.vrm');
+            }
+        } catch (error) {
+            console.log('No default.vrm found, waiting for user upload');
+        }
     }
 
     setupScene() {
@@ -72,12 +92,39 @@ class App {
     setupEventListeners() {
         const uploadInput = document.getElementById('vrm-upload');
         uploadInput.addEventListener('change', (e) => this.loadVRM(e.target.files[0]));
+
+        const animInput = document.getElementById('anim-upload');
+        animInput.addEventListener('change', (e) => this.loadAnimations(e.target.files));
+    }
+
+    async loadAnimations(files) {
+        if (!this.character) {
+            alert('Load a VRM character first!');
+            return;
+        }
+
+        const status = document.getElementById('anim-status');
+        status.textContent = 'Loading...';
+
+        for (const file of files) {
+            const name = file.name.replace('.fbx', '').toLowerCase();
+            await this.character.animationManager.loadAnimationFromFile(name, file);
+        }
+
+        status.textContent = `Loaded ${files.length} animations!`;
+        console.log('All animations loaded:', Object.keys(this.character.animationManager.animations));
     }
 
     async loadVRM(file) {
         if (!file) return;
 
-        const blob = URL.createObjectURL(file);
+        let blob;
+        if (file instanceof Blob) {
+            blob = URL.createObjectURL(file);
+        } else {
+            blob = file; // Already a URL
+        }
+
         const loader = new GLTFLoader();
         loader.register((parser) => new VRMLoaderPlugin(parser));
 
@@ -106,7 +153,9 @@ class App {
             alert('Failed to load VRM file. Please try another file.');
         }
 
-        URL.revokeObjectURL(blob);
+        if (file instanceof Blob) {
+            URL.revokeObjectURL(blob);
+        }
     }
 
     onResize() {
@@ -131,9 +180,16 @@ class App {
     }
 
     // Called by ChatManager when assistant responds
-    onAssistantResponse(emotion) {
+    onAssistantResponse(emotion, gesture) {
+        console.log('onAssistantResponse called:', { emotion, gesture });
         if (this.character) {
             this.character.setEmotion(emotion);
+            if (gesture && gesture !== 'idle') {
+                console.log('Setting gesture on character:', gesture);
+                this.character.setGesture(gesture, 3);
+            }
+        } else {
+            console.warn('Character not loaded yet');
         }
     }
 }
@@ -143,3 +199,13 @@ const app = new App();
 
 // Expose sendMessage to global scope for HTML onclick
 window.sendMessage = () => app.chatManager.sendMessage();
+
+// Expose test gesture function for debugging
+window.testGesture = (gestureName) => {
+    console.log('Testing gesture:', gestureName);
+    if (app.character) {
+        app.character.setGesture(gestureName, 3);
+    } else {
+        console.error('Character not loaded yet!');
+    }
+};

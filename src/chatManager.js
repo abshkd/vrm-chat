@@ -1,6 +1,7 @@
 export class ChatManager {
-    constructor(emotionController, app) {
+    constructor(emotionController, gestureController, app) {
         this.emotionController = emotionController;
+        this.gestureController = gestureController;
         this.app = app;
         this.messages = [];
         this.isProcessing = false;
@@ -68,10 +69,27 @@ export class ChatManager {
     }
 
     async streamOllamaResponse(userMessage) {
-        const systemPrompt = `You are a friendly AI assistant. Keep responses concise and natural. 
-You can optionally indicate your emotion by including [EMOTION:emotion_name] at the start of your response.
-Valid emotions: happy, sad, angry, relaxed, surprised, neutral.
-Example: "[EMOTION:happy] I'm glad to help you with that!"`;
+        const systemPrompt = `You are a friendly AI assistant with expressive gestures. Keep responses concise and natural.
+
+You can express yourself through emotions and gestures:
+
+EMOTIONS - Include [EMOTION:name] at the start:
+- happy, sad, angry, relaxed, surprised, neutral
+
+GESTURES - Include [GESTURE:name] at the start:
+- wave: greeting, saying hello
+- point: indicating direction, showing something
+- think: contemplating, considering
+- shrug: uncertainty, don't know
+- explain: teaching, clarifying
+- crossed: defensive, disagreeing
+- bow: thankful, apologetic
+- celebrate: excitement, success
+
+Example: "[EMOTION:happy][GESTURE:wave] Hello! I'm so glad to help you with that!"
+Example: "[EMOTION:relaxed][GESTURE:explain] Let me break this down for you..."
+
+Use gestures naturally to enhance your communication!`;
 
         // Start speaking animation
         if (this.app.character) {
@@ -106,6 +124,7 @@ Example: "[EMOTION:happy] I'm glad to help you with that!"`;
         const decoder = new TextDecoder();
         let assistantMessage = '';
         let emotionDetected = false;
+        let gestureDetected = false;
 
         // Add a placeholder for the assistant message
         this.addMessage('assistant', '');
@@ -128,11 +147,13 @@ Example: "[EMOTION:happy] I'm glad to help you with that!"`;
                         this.messages[messageIndex].content = assistantMessage;
                         this.updateChatUI();
 
-                        // Detect emotion from the first part of the response
+                        // Detect emotion and gesture from the first part of the response
                         if (!emotionDetected && assistantMessage.length > 10) {
                             const emotion = this.emotionController.parseEmotionFromResponse(assistantMessage);
-                            this.app.onAssistantResponse(emotion);
+                            const gesture = this.gestureController.parseGestureFromResponse(assistantMessage);
+                            this.app.onAssistantResponse(emotion, gesture);
                             emotionDetected = true;
+                            gestureDetected = true;
                         }
                     }
                 } catch (e) {
@@ -146,14 +167,17 @@ Example: "[EMOTION:happy] I'm glad to help you with that!"`;
             this.app.character.stopSpeaking();
         }
 
-        // Final emotion analysis if not detected during streaming
+        // Final emotion/gesture analysis if not detected during streaming
         if (!emotionDetected) {
             const emotion = this.emotionController.parseEmotionFromResponse(assistantMessage);
-            this.app.onAssistantResponse(emotion);
+            const gesture = this.gestureController.parseGestureFromResponse(assistantMessage);
+            this.app.onAssistantResponse(emotion, gesture);
         }
 
-        // Clean up emotion tag from display
-        this.messages[messageIndex].content = assistantMessage.replace(/\[EMOTION:\w+\]\s*/i, '');
+        // Clean up emotion and gesture tags from display
+        this.messages[messageIndex].content = assistantMessage
+            .replace(/\[EMOTION:\w+\]\s*/i, '')
+            .replace(/\[GESTURE:\w+\]\s*/i, '');
         this.updateChatUI();
     }
 

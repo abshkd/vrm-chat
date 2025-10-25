@@ -1,4 +1,5 @@
 import { VRMExpressionPresetName } from '@pixiv/three-vrm';
+import { AnimationManager } from './animationManager.js';
 
 export class VRMCharacter {
     constructor(vrm, emotionController) {
@@ -7,26 +8,22 @@ export class VRMCharacter {
         this.currentEmotion = 'neutral';
         this.targetBlendShapes = {};
         this.currentBlendShapes = {};
-        this.transitionSpeed = 2.0; // How fast emotions transition
+        this.transitionSpeed = 2.0;
 
-        // Animation state
         this.time = 0;
-        this.breathingIntensity = 0.02;
-        this.idleMovementIntensity = 0.3;
-        this.headBobSpeed = 0.8;
-        this.breathSpeed = 1.2;
-        
-        // Random movement timers
-        this.nextHeadMovementTime = Math.random() * 3;
-        this.targetHeadRotation = { x: 0, y: 0 };
-        this.currentHeadRotation = { x: 0, y: 0 };
-
-        // Speaking animation
         this.isSpeaking = false;
         this.speakingIntensity = 0;
+        this.currentGesture = 'idle';
+
+        // Use proper animation system
+        this.animationManager = new AnimationManager(vrm);
 
         this.initializeBlendShapes();
         this.startBlinking();
+        
+        // Idle animation will be basic breathing until user loads animations
+        this.breathingIntensity = 0.02;
+        this.breathSpeed = 1.2;
     }
 
     initializeBlendShapes() {
@@ -84,6 +81,9 @@ export class VRMCharacter {
 
         this.time += deltaTime;
 
+        // Update animations
+        this.animationManager.update(deltaTime);
+
         // Smoothly transition blend shapes
         Object.entries(this.targetBlendShapes).forEach(([blendShape, targetValue]) => {
             const currentValue = this.currentBlendShapes[blendShape] || 0;
@@ -91,94 +91,48 @@ export class VRMCharacter {
             
             this.currentBlendShapes[blendShape] = newValue;
             
-            // Apply to VRM
             const expression = this.vrm.expressionManager.getExpression(blendShape);
             if (expression) {
                 this.vrm.expressionManager.setValue(blendShape, newValue);
             }
         });
 
-        // === IDLE ANIMATIONS ===
-        
-        // 1. Breathing animation (subtle chest/spine movement)
-        this.applyBreathing();
+        // Simple breathing if no animation playing
+        if (!this.animationManager.currentAction) {
+            const breathCycle = Math.sin(this.time * this.breathSpeed) * this.breathingIntensity;
+            if (this.vrm.humanoid) {
+                const chest = this.vrm.humanoid.getNormalizedBoneNode('chest');
+                if (chest) {
+                    chest.rotation.x = breathCycle * 0.3;
+                }
+            }
+        }
 
-        // 2. Random head movements (looking around slightly)
-        this.applyHeadMovements(deltaTime);
-
-        // 3. Slight body sway
-        this.applyBodySway();
-
-        // 4. Speaking animation (mouth movement)
+        // Speaking animation (mouth movement)
         this.applySpeaking(deltaTime);
 
         // Update VRM internal state
         this.vrm.update(deltaTime);
     }
 
-    applyBreathing() {
-        // Breathing cycle using sine wave
-        const breathCycle = Math.sin(this.time * this.breathSpeed) * this.breathingIntensity;
+    setGesture(gestureName, duration = 3) {
+        this.currentGesture = gestureName;
+        console.log(`Setting gesture: ${gestureName}`);
         
-        // Apply to spine if available
-        if (this.vrm.humanoid) {
-            const spine = this.vrm.humanoid.getNormalizedBoneNode('spine');
-            if (spine) {
-                spine.rotation.x = breathCycle * 0.5;
-            }
+        // Check if animation is loaded
+        if (this.animationManager.animations[gestureName]) {
+            const loop = (gestureName === 'idle');
+            this.animationManager.playAnimation(gestureName, loop);
             
-            const chest = this.vrm.humanoid.getNormalizedBoneNode('chest');
-            if (chest) {
-                chest.rotation.x = breathCycle * 0.3;
+            if (!loop) {
+                setTimeout(() => {
+                    if (this.currentGesture === gestureName) {
+                        this.setGesture('idle');
+                    }
+                }, duration * 1000);
             }
-        }
-    }
-
-    applyHeadMovements(deltaTime) {
-        // Random head movements every few seconds
-        if (this.time >= this.nextHeadMovementTime) {
-            this.nextHeadMovementTime = this.time + 3 + Math.random() * 4;
-            
-            // New random target rotation
-            this.targetHeadRotation = {
-                x: (Math.random() - 0.5) * 0.15, // Up/down
-                y: (Math.random() - 0.5) * 0.3   // Left/right
-            };
-        }
-
-        // Smoothly interpolate to target rotation
-        this.currentHeadRotation.x = this.lerp(
-            this.currentHeadRotation.x,
-            this.targetHeadRotation.x,
-            deltaTime * 0.5
-        );
-        this.currentHeadRotation.y = this.lerp(
-            this.currentHeadRotation.y,
-            this.targetHeadRotation.y,
-            deltaTime * 0.5
-        );
-
-        // Apply to head bone
-        if (this.vrm.humanoid) {
-            const head = this.vrm.humanoid.getNormalizedBoneNode('head');
-            if (head) {
-                head.rotation.x = this.currentHeadRotation.x;
-                head.rotation.y = this.currentHeadRotation.y;
-            }
-        }
-    }
-
-    applyBodySway() {
-        // Very subtle body sway using sine waves with different frequencies
-        const swayX = Math.sin(this.time * 0.5) * 0.008;
-        const swayZ = Math.cos(this.time * 0.7) * 0.008;
-
-        if (this.vrm.humanoid) {
-            const hips = this.vrm.humanoid.getNormalizedBoneNode('hips');
-            if (hips) {
-                hips.rotation.x = swayX;
-                hips.rotation.z = swayZ;
-            }
+        } else {
+            console.warn(`Animation "${gestureName}" not loaded. Use Upload Animations button.`);
         }
     }
 
