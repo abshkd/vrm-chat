@@ -11,11 +11,11 @@ export class GestureController {
     parseGestureFromResponse(text) {
         console.log('Parsing gesture from text:', text);
         
-        // Look for [GESTURE:name] tag
-        const gestureMatch = text.match(/\[GESTURE:([^\]]+)\]/i);
+        // Look for [ACTION:name] tag
+        const gestureMatch = text.match(/\[ACTION:([^\]]+)\]/i);
         if (gestureMatch) {
             const gesture = gestureMatch[1].trim().toLowerCase();
-            console.log('Found gesture tag:', gesture);
+            console.log('Found action tag:', gesture);
             
             // Check if animation is loaded
             const loadedAnimNames = Object.keys(this.animationManager?.animations || {});
@@ -24,13 +24,13 @@ export class GestureController {
             if (loadedAnimNames.includes(gesture)) {
                 this.currentGesture = gesture;
                 this.updateUI();
-                console.log('Gesture matched and accepted:', gesture);
+                console.log('Action matched and accepted:', gesture);
                 return gesture;
             } else {
-                console.warn('Gesture not in loaded animations:', gesture);
+                console.warn('Action not in loaded animations:', gesture);
             }
         } else {
-            console.log('No [GESTURE:] tag found in text');
+            console.log('No [ACTION:] tag found in text');
         }
 
         console.log('Defaulting to idle');

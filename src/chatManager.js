@@ -78,22 +78,22 @@ export class ChatManager {
             ? availableAnims.join(', ')
             : 'wave, point, think, shrug, explain, crossed, bow, celebrate';
 
-        const systemPrompt = `You are a friendly AI assistant with expressive gestures. Keep responses concise and natural.
+        const systemPrompt = `You are a friendly AI assistant with expressive actions. Keep responses concise and natural.
 
-You can express yourself through emotions and gestures:
+You can express yourself through emotions and actions:
 
-EMOTIONS - Include [EMOTION:name] at the start:
+EMOTIONS - Include [EMOTION:the name of emotion] at the start:
 - happy, sad, angry, relaxed, surprised, neutral
 
-GESTURES - Include [GESTURE:name] at the start:
-Available gestures: ${animList}
+ACTIONS - Include [ACTION:the name of action] at the start:
+Available actions: ${animList}
 
 Examples:
-- [EMOTION:happy][GESTURE:wave] Hello! I'm so glad to help you with that!
-- [EMOTION:relaxed][GESTURE:explain] Let me break this down for you...
-- [EMOTION:happy][GESTURE:Hip Hop Dancing] That's amazing news!
+- [EMOTION:happy][ACTION:wave] Hello! I'm so glad to help you with that!
+- [EMOTION:relaxed][ACTION:explain] Let me break this down for you...
+- [EMOTION:happy][ACTION:Hip Hop Dancing] That's amazing news!
 
-Use gestures naturally to enhance your communication! You can use any of the available gestures listed above.`;
+Use actions naturally to enhance your communication! You can use any of the available actions listed above.`;
 
         // Start speaking animation
         if (this.app.character) {
@@ -155,7 +155,7 @@ Use gestures naturally to enhance your communication! You can use any of the ava
                         if (!emotionDetected) {
                             // Check if we have at least one complete tag (ends with ])
                             const hasCompleteEmotionTag = /\[EMOTION:[^\]]+\]/.test(assistantMessage);
-                            const hasCompleteGestureTag = /\[GESTURE:[^\]]+\]/.test(assistantMessage);
+                            const hasCompleteGestureTag = /\[ACTION:[^\]]+\]/.test(assistantMessage);
                             
                             // Parse once we have at least one complete tag, or after 50 chars if no tags
                             if (hasCompleteEmotionTag || hasCompleteGestureTag || assistantMessage.length > 50) {
@@ -188,7 +188,7 @@ Use gestures naturally to enhance your communication! You can use any of the ava
         // Clean up emotion and gesture tags from display
         this.messages[messageIndex].content = assistantMessage
             .replace(/\[EMOTION:[^\]]+\]\s*/gi, '')
-            .replace(/\[GESTURE:[^\]]+\]\s*/gi, '');
+            .replace(/\[ACTION:[^\]]+\]\s*/gi, '');
         this.updateChatUI();
     }
 
