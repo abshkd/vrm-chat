@@ -211,12 +211,11 @@ class App {
         this.renderer.render(this.scene, this.camera);
     }
 
-    // Called by ChatManager when assistant responds
     onAssistantResponse(emotion, gesture) {
         console.log('onAssistantResponse called:', { emotion, gesture });
         if (this.character) {
             this.character.setEmotion(emotion);
-            if (gesture && gesture !== 'idle') {
+            if (gesture) {
                 console.log('Setting gesture on character:', gesture);
                 this.character.setGesture(gesture, 3);
             }

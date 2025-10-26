@@ -9,20 +9,31 @@ export class GestureController {
     }
 
     parseGestureFromResponse(text) {
+        console.log('Parsing gesture from text:', text);
+        
         // Look for [GESTURE:name] tag
         const gestureMatch = text.match(/\[GESTURE:([^\]]+)\]/i);
         if (gestureMatch) {
             const gesture = gestureMatch[1].trim().toLowerCase();
+            console.log('Found gesture tag:', gesture);
             
             // Check if animation is loaded
             const loadedAnimNames = Object.keys(this.animationManager?.animations || {});
+            console.log('Available animations:', loadedAnimNames);
+            
             if (loadedAnimNames.includes(gesture)) {
                 this.currentGesture = gesture;
                 this.updateUI();
+                console.log('Gesture matched and accepted:', gesture);
                 return gesture;
+            } else {
+                console.warn('Gesture not in loaded animations:', gesture);
             }
+        } else {
+            console.log('No [GESTURE:] tag found in text');
         }
 
+        console.log('Defaulting to idle');
         return 'idle';
     }
 

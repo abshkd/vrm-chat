@@ -151,13 +151,20 @@ Use gestures naturally to enhance your communication! You can use any of the ava
                         this.messages[messageIndex].content = assistantMessage;
                         this.updateChatUI();
 
-                        // Detect emotion and gesture from the first part of the response
-                        if (!emotionDetected && assistantMessage.length > 10) {
-                            const emotion = this.emotionController.parseEmotionFromResponse(assistantMessage);
-                            const gesture = this.gestureController.parseGestureFromResponse(assistantMessage);
-                            this.app.onAssistantResponse(emotion, gesture);
-                            emotionDetected = true;
-                            gestureDetected = true;
+                        // Detect emotion and gesture - wait for complete tags
+                        if (!emotionDetected) {
+                            // Check if we have at least one complete tag (ends with ])
+                            const hasCompleteEmotionTag = /\[EMOTION:[^\]]+\]/.test(assistantMessage);
+                            const hasCompleteGestureTag = /\[GESTURE:[^\]]+\]/.test(assistantMessage);
+                            
+                            // Parse once we have at least one complete tag, or after 50 chars if no tags
+                            if (hasCompleteEmotionTag || hasCompleteGestureTag || assistantMessage.length > 50) {
+                                const emotion = this.emotionController.parseEmotionFromResponse(assistantMessage);
+                                const gesture = this.gestureController.parseGestureFromResponse(assistantMessage);
+                                this.app.onAssistantResponse(emotion, gesture);
+                                emotionDetected = true;
+                                gestureDetected = true;
+                            }
                         }
                     }
                 } catch (e) {
