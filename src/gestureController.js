@@ -23,27 +23,23 @@ export class GestureController {
         this.animationManager = animationManager;
     }
 
-    // Parse gesture from LLM response
     parseGestureFromResponse(text) {
-        // Look for explicit gesture tag like [GESTURE:wave]
-        const gestureMatch = text.match(/\[GESTURE:(\w+)\]/i);
+        // Look for explicit gesture tag like [GESTURE:wave] or [GESTURE:Hip Hop Dancing]
+        const gestureMatch = text.match(/\[GESTURE:([^\]]+)\]/i);
         if (gestureMatch) {
-            const gesture = gestureMatch[1].toLowerCase();
-            console.log('Found explicit gesture tag:', gesture);
-            if (this.availableGestures.includes(gesture)) {
+            const gesture = gestureMatch[1].trim().toLowerCase();
+            
+            // Check if animation is loaded
+            const loadedAnimNames = Object.keys(this.animationManager?.animations || {});
+            if (loadedAnimNames.includes(gesture)) {
                 this.currentGesture = gesture;
                 this.updateUI();
-                console.log('Gesture accepted:', gesture);
                 return gesture;
-            } else {
-                console.warn('Unknown gesture:', gesture);
             }
         }
 
-        // Fallback: keyword-based gesture detection
-        const detected = this.detectGestureFromKeywords(text);
-        console.log('Keyword-based gesture detection result:', detected);
-        return detected;
+        // Fallback: keyword-based
+        return this.detectGestureFromKeywords(text);
     }
 
     detectGestureFromKeywords(text) {

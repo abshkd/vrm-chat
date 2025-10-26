@@ -180,8 +180,8 @@ Use gestures naturally to enhance your communication! You can use any of the ava
 
         // Clean up emotion and gesture tags from display
         this.messages[messageIndex].content = assistantMessage
-            .replace(/\[EMOTION:\w+\]\s*/i, '')
-            .replace(/\[GESTURE:\w+\]\s*/i, '');
+            .replace(/\[EMOTION:[^\]]+\]\s*/gi, '')
+            .replace(/\[GESTURE:[^\]]+\]\s*/gi, '');
         this.updateChatUI();
     }
 
