@@ -35,16 +35,17 @@ class App {
     }
 
     async autoLoadDefaultVRM() {
+        const defaultVRM = import.meta.env.VITE_DEFAULT_VRM || 'default.vrm';
         try {
-            const response = await fetch('/default.vrm');
+            const response = await fetch(`/${defaultVRM}`);
             if (response.ok) {
                 const blob = await response.blob();
-                const file = new File([blob], 'default.vrm', { type: 'application/octet-stream' });
+                const file = new File([blob], defaultVRM, { type: 'application/octet-stream' });
                 await this.loadVRM(file);
-                console.log('Auto-loaded default.vrm');
+                console.log(`Auto-loaded ${defaultVRM}`);
             }
         } catch (error) {
-            console.log('No default.vrm found, waiting for user upload');
+            console.log(`No ${defaultVRM} found, waiting for user upload`);
         }
     }
 

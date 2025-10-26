@@ -11,8 +11,8 @@ export class ChatManager {
     }
 
     getSettings() {
-        this.ollamaUrl = document.getElementById('ollama-url').value;
-        this.model = document.getElementById('ollama-model').value;
+        this.ollamaUrl = import.meta.env.VITE_OLLAMA_URL || 'http://localhost:11434';
+        this.model = import.meta.env.VITE_OLLAMA_MODEL || 'llama2';
     }
 
     addMessage(role, content) {
