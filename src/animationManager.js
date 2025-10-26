@@ -11,76 +11,48 @@ export class AnimationManager {
         this.autoLoadFolder = '/animations/';
     }
 
-    // Auto-load all FBX files from animations folder
     async autoLoadAnimations() {
-        console.log('🎬 Attempting to auto-load animations from /animations/ folder...');
-        
-        // List of animation files to try loading
-        const animationFiles = [
+        // Vite doesn't serve directory listings, so we try each file individually
+        const filesToTry = [
             'idle.fbx',
-            'wave.fbx',
-            'dance.fbx',
-            'point.fbx',
-            'celebrate.fbx',
-            'think.fbx',
-            'explain.fbx'
+            'Angry.fbx',
+            'Blow A Kiss.fbx',
+            'Catwalk Walk Turn 180 Tight.fbx',
+            'Hip Hop Dancing.fbx',
+            'kiss.fbx',
+            'Rumba Dancing.fbx',
+            'Snake Hip Hop Dance.fbx',
+            'wave.fbx'
         ];
         
-        let loadedCount = 0;
-        
-        for (const filename of animationFiles) {
+        for (const filename of filesToTry) {
             try {
                 const name = filename.replace('.fbx', '').toLowerCase();
-                const url = `/animations/${filename}`;
-                
-                console.log(`Trying to load: ${url}`);
-                
-                await this.loadAnimationFromUrl(name, url);
-                loadedCount++;
+                await this.loadAnimationFromUrl(name, `/animations/${filename}`);
             } catch (error) {
-                console.log(`Skipping ${filename} (not found or error)`);
+                // File doesn't exist, skip
             }
         }
         
-        console.log(`✅ Auto-loaded ${loadedCount} animations:`, Object.keys(this.animations));
-        
-        // Start with idle if available
+        // Start idle
         if (this.animations['idle']) {
-            console.log('🎭 Starting idle animation...');
             this.playAnimation('idle', true);
-        } else {
-            console.warn('⚠️ No idle.fbx found! Please add idle.fbx to public/animations/');
         }
         
         return Object.keys(this.animations);
     }
 
-    // Load FBX from URL
     async loadAnimationFromUrl(name, url) {
-        if (this.animations[name]) {
-            return this.animations[name];
-        }
+        if (this.animations[name]) return this.animations[name];
 
-        try {
-            console.log(`  Loading ${name} from ${url}...`);
-            const loader = new FBXLoader();
-            const fbx = await loader.loadAsync(url);
-            
-            console.log(`  ✓ FBX loaded, retargeting to VRM...`);
-            const clip = retargetAnimation(fbx, this.vrm);
-            
-            if (clip) {
-                this.animations[name] = clip;
-                console.log(`  ✅ Animation "${name}" ready!`);
-                return clip;
-            } else {
-                console.error(`  ❌ Failed to retarget: ${name}`);
-                return null;
-            }
-        } catch (error) {
-            console.log(`  ⚠️ Could not load ${name}: ${error.message}`);
-            throw error;
+        const loader = new FBXLoader();
+        const fbx = await loader.loadAsync(url);
+        const clip = retargetAnimation(fbx, this.vrm);
+        
+        if (clip) {
+            this.animations[name] = clip;
         }
+        return clip;
     }
 
     // Load FBX from file upload

@@ -2,21 +2,6 @@ export class GestureController {
     constructor(animationManager = null) {
         this.animationManager = animationManager;
         this.currentGesture = 'idle';
-        this.availableGestures = [
-            'idle',
-            'wave',
-            'point', 
-            'think',
-            'shrug',
-            'explain',
-            'crossed',
-            'bow',
-            'celebrate',
-            'dance',
-            'jump',
-            'run',
-            'walk'
-        ];
     }
 
     setAnimationManager(animationManager) {
@@ -24,7 +9,7 @@ export class GestureController {
     }
 
     parseGestureFromResponse(text) {
-        // Look for explicit gesture tag like [GESTURE:wave] or [GESTURE:Hip Hop Dancing]
+        // Look for [GESTURE:name] tag
         const gestureMatch = text.match(/\[GESTURE:([^\]]+)\]/i);
         if (gestureMatch) {
             const gesture = gestureMatch[1].trim().toLowerCase();
@@ -38,56 +23,6 @@ export class GestureController {
             }
         }
 
-        // Fallback: keyword-based
-        return this.detectGestureFromKeywords(text);
-    }
-
-    detectGestureFromKeywords(text) {
-        const lowerText = text.toLowerCase();
-        
-        // First check if we have animations loaded that match keywords
-        const loadedAnimNames = Object.keys(this.animationManager?.animations || {});
-        
-        // Gesture keyword patterns - now checks loaded animations first
-        const patterns = {
-            wave: ['hello', 'hi there', 'hey', 'greetings', 'welcome'],
-            point: ['look at', 'over there', 'check this', 'see that', 'pointing'],
-            think: ['hmm', 'let me think', 'well', 'considering', 'pondering'],
-            shrug: ['don\'t know', 'not sure', 'maybe', 'dunno', 'uncertain'],
-            explain: ['because', 'so', 'therefore', 'basically', 'you see'],
-            crossed: ['no', 'nope', 'disagree', 'refuse'],
-            bow: ['thank you', 'thanks', 'appreciate', 'grateful', 'sorry'],
-            celebrate: ['yay', 'woohoo', 'awesome', 'amazing', 'excellent', 'congratulations'],
-            dance: ['dance', 'dancing', 'groove'],
-            jump: ['jump', 'jumping', 'leap'],
-            run: ['run', 'running'],
-            walk: ['walk', 'walking']
-        };
-
-        // Check each pattern
-        for (const [gesture, keywords] of Object.entries(patterns)) {
-            if (keywords.some(keyword => lowerText.includes(keyword))) {
-                // Check if this animation is loaded
-                if (loadedAnimNames.includes(gesture)) {
-                    this.currentGesture = gesture;
-                    this.updateUI();
-                    return gesture;
-                }
-            }
-        }
-
-        // Fallback: if no keyword match, try to find any loaded animation name in the text
-        for (const animName of loadedAnimNames) {
-            if (lowerText.includes(animName)) {
-                this.currentGesture = animName;
-                this.updateUI();
-                return animName;
-            }
-        }
-
-        // Default to idle
-        this.currentGesture = 'idle';
-        this.updateUI();
         return 'idle';
     }
 
@@ -104,10 +39,9 @@ export class GestureController {
     }
 
     getAvailableGestures() {
-        // Return loaded animations if available, otherwise return default list
         if (this.animationManager && this.animationManager.animations) {
             return Object.keys(this.animationManager.animations);
         }
-        return [...this.availableGestures];
+        return ['idle'];
     }
 }
