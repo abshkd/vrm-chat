@@ -63,7 +63,7 @@ class App {
             0.1,
             20
         );
-        this.camera.position.set(0, 0.9, 3.0); // Pulled back and lowered
+        this.camera.position.set(-0.5, 2.0, 3.0); // Pulled back and lowered
         this.camera.lookAt(0, 0.9, 0); // Look at center of character
 
         // Renderer

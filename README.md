@@ -2,6 +2,8 @@
 
 A web-based emotion-driven chat system with VRM character support. Characters display emotions based on conversation context, powered by local LLM (Ollama).
 
+Note: this is entirely vibe coded. Accepting contributions and PR. 
+
 ## Features
 
 - 🎭 **VRM Character Support** - Load any VRM 3D character
@@ -16,6 +18,14 @@ A web-based emotion-driven chat system with VRM character support. Characters di
 2. **Ollama** running locally at `http://localhost:11434`
    - Install from: https://ollama.ai
    - Pull a model: `ollama pull llama2`
+3. You need a VRM model. name it `default.vrm`
+4. Download animations in `.FBX` format and name them like `idle.fbx`, `wave` 
+   and so on.  Place them in /public/animations/ folder. At a minimum you 
+   want an`idle.fbx`
+5. Choose better chat models than llama2 if you can.
+Note: Due to the way FBX and VRM are released (terms), you have to find your 
+   own. Unless, someone contributes their own assets to this project. 
+
 
 ## Setup
 
