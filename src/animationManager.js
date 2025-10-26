@@ -12,26 +12,21 @@ export class AnimationManager {
     }
 
     async autoLoadAnimations() {
-        // Vite doesn't serve directory listings, so we try each file individually
-        const filesToTry = [
-            'idle.fbx',
-            'Angry.fbx',
-            'Blow A Kiss.fbx',
-            'Catwalk Walk Turn 180 Tight.fbx',
-            'Hip Hop Dancing.fbx',
-            'kiss.fbx',
-            'Rumba Dancing.fbx',
-            'Snake Hip Hop Dance.fbx',
-            'wave.fbx'
-        ];
-        
-        for (const filename of filesToTry) {
-            try {
-                const name = filename.replace('.fbx', '').toLowerCase();
-                await this.loadAnimationFromUrl(name, `/animations/${filename}`);
-            } catch (error) {
-                // File doesn't exist, skip
+        try {
+            // Fetch the manifest file
+            const response = await fetch('/animations/manifest.json');
+            const manifest = await response.json();
+            
+            for (const filename of manifest.files) {
+                try {
+                    const name = filename.replace('.fbx', '').toLowerCase();
+                    await this.loadAnimationFromUrl(name, `/animations/${filename}`);
+                } catch (error) {
+                    console.warn(`Failed to load ${filename}`);
+                }
             }
+        } catch (error) {
+            console.error('Failed to load animation manifest:', error);
         }
         
         // Start idle
